@@ -1,0 +1,29 @@
+.bar {
+  display: flex;
+  border-top: 1px solid #e0e0e0;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px 6px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: #888;
+  font-size: 11px;
+  transition: color 0.15s;
+}
+
+.tab:hover { color: #444; }
+
+.active { color: #4f46e5; }
+.active .label { font-weight: 600; }
+
+.icon { font-size: 20px; line-height: 1; }
+.label { margin-top: 2px; }
