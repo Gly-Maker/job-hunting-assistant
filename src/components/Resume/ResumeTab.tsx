@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { getStorage } from '../../lib/storage';
 import PreferencesForm from './PreferencesForm';
 import ResumeUpload from './ResumeUpload';
+import ResumeEditor from './ResumeEditor';
 import ResumeMatcher from './ResumeMatcher';
 import ResumeLibrary from './ResumeLibrary';
 import type { ResumeSource } from '../../types';

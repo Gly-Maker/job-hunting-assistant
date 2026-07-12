@@ -5,7 +5,8 @@ import { setStorage } from '../../lib/storage';
 import type { ResumeSource } from '../../types';
 
 export default function ResumeUpload({ onDone }: { onDone: (s: ResumeSource) => void }) {
-  const [step, setStep] = useState<'upload' | 'preview' | 'extra' | 'merging'>('upload');
+  const [step, setStep] = useState<'upload' | 'preview' | 'extra'>('upload');
+  const [merging, setMerging] = useState(false);
   const [rawText, setRawText] = useState('');
   const [extraExp, setExtraExp] = useState('');
   const [error, setError] = useState('');
@@ -25,19 +26,19 @@ export default function ResumeUpload({ onDone }: { onDone: (s: ResumeSource) => 
   };
 
   const handleMerge = async () => {
-    setStep('merging');
+    setMerging(true);
     setError('');
     try {
       const { system, user } = PROMPTS.resumeMerge(rawText, extraExp);
       const resp = await chrome.runtime.sendMessage({ type: 'API_CALL', payload: { prompt: user, systemPrompt: system } });
-      if (resp.type === 'API_ERROR') { setError(resp.error); setStep('extra'); return; }
+      if (resp.type === 'API_ERROR') { setError(resp.error); setMerging(false); return; }
 
       const source: ResumeSource = {
         rawText, extraExperience: extraExp, fullResume: resp.data, updatedAt: new Date().toISOString(),
       };
       await setStorage('resumeSource', source);
       onDone(source);
-    } catch (e) { setError((e as Error).message); setStep('extra'); }
+    } catch (e) { setError((e as Error).message); setMerging(false); }
   };
 
   if (step === 'upload') {
@@ -82,9 +83,9 @@ export default function ResumeUpload({ onDone }: { onDone: (s: ResumeSource) => 
         <textarea value={extraExp} onChange={e => setExtraExp(e.target.value)}
           placeholder="例如：2024年暑假在XX公司实习，参与了XX项目，负责XX..." rows={6}
           style={{ width: '100%', padding: 10, border: '1px solid #ddd', borderRadius: 8, fontSize: 13, resize: 'vertical', boxSizing: 'border-box' }} />
-        <button onClick={handleMerge} disabled={step === 'merging'}
+        <button onClick={handleMerge} disabled={merging}
           style={{ marginTop: 12, padding: '12px 0', width: '100%', background: '#4f46e5', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 14 }}>
-          {step === 'merging' ? '整合中...' : '开始整合'}
+          {merging ? '整合中...' : '开始整合'}
         </button>
         <button onClick={() => setStep('preview')}
           style={{ marginTop: 8, padding: '8px 0', width: '100%', background: '#fff', border: '1px solid #ddd', borderRadius: 8, cursor: 'pointer', fontSize: 13 }}>
