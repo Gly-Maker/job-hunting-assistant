@@ -5,6 +5,7 @@ import { generateId, now, addToArray } from '../../lib/storage';
 export default function SelectionInterpret() {
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(false);
   const [result, setResult] = useState('');
   const [error, setError] = useState('');
 
@@ -37,9 +38,29 @@ export default function SelectionInterpret() {
     setLoading(false);
   }, [text]);
 
+  const handleFetchPage = async () => {
+    setFetching(true);
+    setError('');
+    try {
+      const resp = await chrome.runtime.sendMessage({ type: 'REQUEST_PAGE_TEXT' });
+      if (resp?.error) { setError(resp.error); }
+      else if (resp?.text?.trim()) {
+        setText(resp.text);
+        await handleInterpret(resp.text);
+      } else {
+        setError('当前页面没有可提取的文本内容');
+      }
+    } catch (e) { setError((e as Error).message); }
+    setFetching(false);
+  };
+
   return (
     <div>
-      <p style={{ fontSize: 12, color: '#666', marginBottom: 12 }}>在网页选中岗位描述文字，自动用大白话解读。也可以手动粘贴下方。</p>
+      <p style={{ fontSize: 12, color: '#666', marginBottom: 12 }}>在网页选中文字自动解读；页面禁选时可点击下方按钮抓取整页内容。</p>
+      <button onClick={handleFetchPage} disabled={fetching || loading}
+        style={{ marginBottom: 12, padding: '10px 0', width: '100%', background: '#fff', color: '#4f46e5', border: '1px solid #4f46e5', borderRadius: 8, cursor: 'pointer', fontSize: 14 }}>
+        {fetching ? '抓取中...' : '抓取当前页面文本'}
+      </button>
       <textarea value={text} onChange={e => setText(e.target.value)}
         placeholder="粘贴需要解读的岗位描述..." rows={4}
         style={{ width: '100%', padding: 10, border: '1px solid #ddd', borderRadius: 8, fontSize: 13, resize: 'vertical', boxSizing: 'border-box' }} />
