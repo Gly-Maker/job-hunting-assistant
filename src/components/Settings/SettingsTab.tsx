@@ -2,27 +2,52 @@ import { useState, useEffect } from 'react';
 import { getStorage, setStorage } from '../../lib/storage';
 import type { JobPreferences } from '../../types';
 import TokenUsage from './TokenUsage';
+import CitySelector from '../shared/CitySelector';
+import SalaryPicker from '../shared/SalaryPicker';
+
+function parseSalary(salaryRange: string): { min: string; max: string } {
+  const parts = salaryRange.split('-');
+  return {
+    min: parts[0] || '8K',
+    max: parts[1] || '20K',
+  };
+}
 
 export default function SettingsTab() {
   const [apiKey, setApiKey] = useState('');
+  const [showApiKey, setShowApiKey] = useState(false);
   const [saved, setSaved] = useState(false);
   const [preferences, setPreferences] = useState<JobPreferences>({ cities: [], salaryRange: '', targetRoles: [], workMode: '' });
+  const [salaryMin, setSalaryMin] = useState('8K');
+  const [salaryMax, setSalaryMax] = useState('20K');
   const [domains, setDomains] = useState<string[]>([]);
   const [newDomain, setNewDomain] = useState('');
   const [autoEnabled, setAutoEnabled] = useState(true);
 
   useEffect(() => {
     (async () => {
-      setApiKey(await getStorage('apiKey') || '');
-      setPreferences(await getStorage('preferences'));
+      const key = await getStorage('apiKey') || '';
+      setApiKey(key);
+      setShowApiKey(!key);
+      const p = await getStorage('preferences');
+      setPreferences(p);
+      const { min, max } = parseSalary(p.salaryRange);
+      setSalaryMin(min);
+      setSalaryMax(max);
       setDomains(await getStorage('autoInterpretDomains'));
       setAutoEnabled(await getStorage('autoInterpretEnabled'));
     })();
   }, []);
 
-  const saveApiKey = async () => { await setStorage('apiKey', apiKey); setSaved(true); setTimeout(() => setSaved(false), 2000); };
+  const saveApiKey = async () => { await setStorage('apiKey', apiKey); setSaved(true); setShowApiKey(false); setTimeout(() => setSaved(false), 2000); };
 
   const savePreferences = async () => { await setStorage('preferences', preferences); setSaved(true); setTimeout(() => setSaved(false), 2000); };
+
+  const handleSalaryChange = (min: string, max: string) => {
+    setSalaryMin(min);
+    setSalaryMax(max);
+    setPreferences(prev => ({ ...prev, salaryRange: `${min}-${max}` }));
+  };
 
   const addDomain = async () => {
     if (!newDomain.trim()) return;
@@ -47,23 +72,37 @@ export default function SettingsTab() {
       {/* API Key */}
       <section style={sectionStyle}>
         <h3 style={headingStyle}>DeepSeek API Key</h3>
-        <input type="password" value={apiKey} onChange={e => setApiKey(e.target.value)}
-          placeholder="sk-..." style={inputStyle} />
-        <button onClick={saveApiKey} style={btnStyle}>{saved ? '已保存' : '保存'}</button>
+        {showApiKey ? (
+          <>
+            <input type="password" value={apiKey} onChange={e => setApiKey(e.target.value)}
+              placeholder="sk-..." style={inputStyle} autoFocus />
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button onClick={saveApiKey} style={btnStyle}>{saved ? '已保存' : '保存'}</button>
+              <button onClick={() => setShowApiKey(false)} style={{ ...btnStyle, background: '#fff', color: '#666', border: '1px solid #ddd' }}>取消</button>
+            </div>
+          </>
+        ) : (
+          <div onClick={() => setShowApiKey(true)}
+            style={{ padding: '8px 10px', background: '#f8f9fa', border: '1px dashed #ddd', borderRadius: 6, cursor: 'pointer', fontSize: 13, color: '#999' }}>
+            {apiKey ? '••••••••（点击修改）' : '点击设置 API Key'}
+          </div>
+        )}
       </section>
 
       {/* Job Preferences */}
       <section style={sectionStyle}>
         <h3 style={headingStyle}>求职偏好</h3>
-        <label style={labelStyle}>期望城市（逗号分隔）</label>
-        <input value={preferences.cities.join(',')} onChange={e => setPreferences({ ...preferences, cities: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })}
-          placeholder="北京,上海,深圳" style={inputStyle} />
-        <label style={labelStyle}>薪资范围</label>
-        <input value={preferences.salaryRange} onChange={e => setPreferences({ ...preferences, salaryRange: e.target.value })}
-          placeholder="10-15K" style={inputStyle} />
+
+        <label style={labelStyle}>期望城市</label>
+        <CitySelector selected={preferences.cities} onChange={cities => setPreferences({ ...preferences, cities })} />
+
+        <label style={{ ...labelStyle, marginTop: 16 }}>薪资范围</label>
+        <SalaryPicker min={salaryMin} max={salaryMax} onChange={handleSalaryChange} />
+
         <label style={labelStyle}>意向岗位（逗号分隔）</label>
         <input value={preferences.targetRoles.join(',')} onChange={e => setPreferences({ ...preferences, targetRoles: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })}
           placeholder="前端开发,大数据开发" style={inputStyle} />
+
         <label style={labelStyle}>工作模式</label>
         <select value={preferences.workMode} onChange={e => setPreferences({ ...preferences, workMode: e.target.value })} style={inputStyle}>
           <option value="">不限</option>
