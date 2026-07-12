@@ -49,9 +49,10 @@ export default function ResumeTab() {
             <button
               style={{ flex: 1, padding: '8px', background: '#4f46e5', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 12 }}
               onClick={async () => {
-                const { generateId, now, addToArray } = await import('../../lib/storage');
+                const { generateId, now, addToArray, getStorage } = await import('../../lib/storage');
+                const templateId = await getStorage('selectedTemplateId');
                 await addToArray('resumeVersions', {
-                  id: generateId(), name: '', jdTitle: '', jdSource: '', content: matchResult.content, changes: matchResult.changes, createdAt: now(),
+                  id: generateId(), name: '', jdTitle: '', jdSource: '', content: matchResult.content, changes: matchResult.changes, templateId: templateId || 'single1', createdAt: now(),
                 });
                 alert('已保存到简历库');
               }}>

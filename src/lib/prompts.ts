@@ -46,4 +46,31 @@ export const PROMPTS = {
     system: '你是一个职场沟通顾问。润色以下文字，使其更加专业、得体。保留原意，只改善表达。返回JSON格式：{"polished": "润色后文本", "diff": "改动说明"}',
     user: draft,
   }),
+
+  resumeParse: (resumeText: string) => ({
+    system: `你是一个简历解析专家。从以下简历文本中提取结构化信息。返回严格JSON格式，所有字段必须存在（无信息则填空字符串或空数组）。
+
+{
+  "personal": {
+    "name": "姓名",
+    "phone": "手机号",
+    "email": "邮箱",
+    "city": "所在城市",
+    "age": "年龄或出生年份"
+  },
+  "education": [
+    { "school": "学校名", "degree": "学历", "major": "专业", "start": "开始时间", "end": "结束时间", "description": "在校描述" }
+  ],
+  "experience": [
+    { "company": "公司名", "role": "职位", "start": "开始时间", "end": "结束时间", "description": "工作描述" }
+  ],
+  "projects": [
+    { "name": "项目名", "role": "担任角色", "description": "项目描述与成果" }
+  ],
+  "skills": ["技能1", "技能2"]
+}
+
+要求：不要编造任何信息。原文没有的就填空值。时间格式统一为"2020.09"。`,
+    user: resumeText,
+  }),
 };

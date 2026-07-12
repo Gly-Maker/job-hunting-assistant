@@ -21,7 +21,48 @@ export interface ResumeVersion {
   jdSource: string;
   content: string;
   changes: string;
+  templateId: string;
   createdAt: string;
+}
+
+// ===== Resume Structured =====
+export interface ResumeStructured {
+  personal: {
+    name: string;
+    phone: string;
+    email: string;
+    city: string;
+    age: string;
+  };
+  education: Array<{
+    school: string;
+    degree: string;
+    major: string;
+    start: string;
+    end: string;
+    description: string;
+  }>;
+  experience: Array<{
+    company: string;
+    role: string;
+    start: string;
+    end: string;
+    description: string;
+  }>;
+  projects: Array<{
+    name: string;
+    role: string;
+    description: string;
+  }>;
+  skills: string[];
+}
+
+// ===== Resume Template =====
+export interface ResumeTemplate {
+  id: string;
+  name: string;
+  description: string;
+  layout: 'single' | 'twoColumn' | 'split';
 }
 
 // ===== Translation =====
@@ -63,7 +104,9 @@ export interface AppStorage {
   autoInterpretEnabled: boolean;
   privacyConfirmed: boolean;
   resumeSource: ResumeSource | null;
+  resumeStructured: ResumeStructured | null;
   resumeVersions: ResumeVersion[];
+  selectedTemplateId: string;
   translationHistory: TranslationRecord[];
   phraseLibrary: Phrase[];
   chatHistory: ChatRecord[];
@@ -77,7 +120,9 @@ export const DEFAULT_STORAGE: AppStorage = {
   autoInterpretEnabled: true,
   privacyConfirmed: false,
   resumeSource: null,
+  resumeStructured: null,
   resumeVersions: [],
+  selectedTemplateId: 'single1',
   translationHistory: [],
   phraseLibrary: [
     { category: '打招呼', text: '您好，看到贵司的招聘信息，我对这个岗位很感兴趣，希望能和您详细沟通。' },
